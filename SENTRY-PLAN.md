@@ -34,6 +34,6 @@ Core logic lives in a framework-free TypeScript package (prompt-replay-core) exp
 - [x] 5. Implement regression gate: baseline vs candidate, noise-aware stats, exit code 1 on regression
 - [x] 6. Build CLI: replay, diff, gate, list commands; verify each with a fake model adapter
 - [x] 7. Build local web dashboard: version list, run timeline, delta view, one-click replay button
-- [ ] 8. Add export/import of runs as portable JSON
+- [x] 8. Add export/import of runs as portable JSON
 - [ ] 9. Write VS Code extension: commands for replay/diff/gate, status bar showing gate result, reusing prompt-replay-core
 - [ ] 10. Write README: how to run locally, how to use the CLI/web UI, and how to turn it into a plugin (import core, wrap in extension/web)

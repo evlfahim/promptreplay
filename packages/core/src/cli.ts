@@ -4,6 +4,7 @@ import { Store } from "./store.js";
 import { replayVersion, OpenAICompatibleAdapter, type ModelAdapter, type ModelCallResult, type ModelSettings } from "./runner.js";
 import { compareVersions, compareRuns } from "./delta.js";
 import { gate } from "./gate.js";
+import { exportToFile, importFromFile } from "./export.js";
 
 const VERSION = "0.1.0";
 
@@ -18,6 +19,8 @@ Usage:
   prompt-replay diff --baseline <versionId> --candidate <versionId> [--db <path>]
   prompt-replay diff --baseline-run <id> --candidate-run <id> [--db <path>]
   prompt-replay gate --baseline <versionId> --candidate <versionId> [--db <path>] [--max-cost-pct <n>] [--max-tokens <n>] [--max-latency-ms <n>] [--pass-tolerance <n>]
+  prompt-replay export --out <file> [--db <path>]
+  prompt-replay import --in <file> [--db <path>]
 
 Options:
   --db <path>   SQLite database path (default: ./prompt-replay.db or $PROMPT_REPLAY_DB)
@@ -157,6 +160,20 @@ async function main(): Promise<void> {
           for (const reg of r.regressions) console.log(`    - ${reg}`);
           process.exitCode = 1;
         }
+        break;
+      }
+      case "export": {
+        const out = opts.out as string;
+        if (!out) { console.error("export requires --out <file>"); process.exit(2); }
+        const payload = exportToFile(store, out);
+        console.log(`exported ${payload.prompt_versions.length} versions, ${payload.test_cases.length} test cases, ${payload.runs.length} runs, ${payload.results.length} results -> ${out}`);
+        break;
+      }
+      case "import": {
+        const inFile = opts.in as string;
+        if (!inFile) { console.error("import requires --in <file>"); process.exit(2); }
+        const res = importFromFile(store, inFile);
+        console.log(`imported ${res.prompt_versions} versions, ${res.test_cases} test cases, ${res.runs} runs, ${res.results} results from ${inFile}`);
         break;
       }
       default:
