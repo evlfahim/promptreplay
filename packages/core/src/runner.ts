@@ -129,7 +129,10 @@ export async function replayVersion(store: Store, versionId: number, opts: Repla
     // simple pass/fail: exact match against expected if provided
     if (tc.expected != null) {
       const passed = result.output.trim() === tc.expected.trim();
-      store.addResult({ run_id: run.id, passed, detail: passed ? "exact match" : "mismatch" });
+      const detail = passed
+        ? "exact match"
+        : `expected "${tc.expected}", got "${result.output}"`;
+      store.addResult({ run_id: run.id, passed, detail });
     }
     outcomes.push({ run, cached });
   }
@@ -144,7 +147,7 @@ export class FakeAdapter implements ModelAdapter {
     const tokens_in = 20 + (n % 80);
     const tokens_out = 10 + ((n >>> 8) % 60);
     return {
-      output: `[fake] ${input.slice(0, 40)} :: ${h.slice(0, 12)}`,
+      output: `echo:${input}`,
       tokens_in,
       tokens_out,
       latency_ms: 5 + (n % 50),

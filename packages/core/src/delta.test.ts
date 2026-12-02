@@ -71,3 +71,16 @@ describe("compareVersions", () => {
     expect(d.per_test_case[0].test_case_id).toBe(tc.id);
   });
 });
+
+describe("failure details", () => {
+  it("collects expected/actual for failing runs", () => {
+    const v = mkVersion("v1");
+    const tc = store.addTestCase({ prompt_version_id: v.id, name: "t", input: "in", expected: "want" });
+    const r = store.addRun({ prompt_version_id: v.id, test_case_id: tc.id, output: "got" });
+    store.addResult({ run_id: r.id, passed: false, detail: 'expected "want", got "got"' });
+    const d = compareVersions(store, v.id, v.id);
+    expect(d.baseline_failures).toHaveLength(1);
+    expect(d.baseline_failures[0].expected).toBe("want");
+    expect(d.baseline_failures[0].actual).toBe("got");
+  });
+});

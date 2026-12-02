@@ -1,4 +1,5 @@
 import type { Store, Run } from "./store.js";
+import { collectFailures, type FailureDetail } from "./delta.js";
 
 export interface NoiseStats {
   count: number;
@@ -43,6 +44,8 @@ export interface GateResult {
   latency: { baseline: NoiseStats; candidate: NoiseStats; delta: number };
   pass_rate: { baseline: number | null; candidate: number | null; delta: number | null };
   must_pass_failures: Array<{ test_case_id: number; baseline_pass: number; candidate_pass: number }>;
+  baseline_failures: FailureDetail[];
+  candidate_failures: FailureDetail[];
 }
 
 function passOf(store: Store, runId: number): boolean | null {
@@ -123,6 +126,9 @@ export function gate(store: Store, baselineVersionId: number, candidateVersionId
     }
   }
 
+  const baseline_failures = collectFailures(store, baselineRuns);
+  const candidate_failures = collectFailures(store, candidateRuns);
+
   return {
     ok: regressions.length === 0,
     regressions,
@@ -134,6 +140,8 @@ export function gate(store: Store, baselineVersionId: number, candidateVersionId
     cost: { baseline: bCost, candidate: cCost, delta: cCost.mean - bCost.mean },
     latency: { baseline: bLat, candidate: cLat, delta: cLat.mean - bLat.mean },
     pass_rate: { baseline: bPass, candidate: cPass, delta: bPass == null || cPass == null ? null : cPass - bPass },
-    must_pass_failures: mustPassFailures
+    must_pass_failures: mustPassFailures,
+    baseline_failures,
+    candidate_failures
   };
 }

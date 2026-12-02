@@ -5,8 +5,9 @@ import "./styles.css";
 interface Version { id: number; name: string; content: string; notes: string | null; created_at: string; test_cases: number; runs: number; }
 interface TestCase { id: number; prompt_version_id: number | null; name: string; input: string; expected: string | null; }
 interface Run { id: number; prompt_version_id: number; test_case_id: number | null; status: string; output: string | null; tokens_in: number; tokens_out: number; cost: number; latency_ms: number; model: string | null; created_at: string; }
-interface VersionDelta { kind: string; baseline_version_id: number; candidate_version_id: number; baseline_runs: number; candidate_runs: number; tokens_delta: number; cost_delta: number; latency_delta_ms: number; pass_rate_baseline: number | null; pass_rate_candidate: number | null; pass_rate_delta: number | null; per_test_case: Array<{ test_case_id: number; baseline_runs: number; candidate_runs: number; tokens_delta: number; cost_delta: number; pass_delta: number | null }>; }
-interface GateResult { ok: boolean; regressions: string[]; baseline_runs: number; candidate_runs: number; tokens: { baseline: { mean: number }; candidate: { mean: number }; delta: number }; cost: { baseline: { mean: number }; candidate: { mean: number }; delta: number }; pass_rate: { baseline: number | null; candidate: number | null; delta: number | null }; }
+interface Failure { run_id: number; test_case_id: number | null; expected: string | null; actual: string | null; detail: string | null; }
+interface VersionDelta { kind: string; baseline_version_id: number; candidate_version_id: number; baseline_runs: number; candidate_runs: number; tokens_delta: number; cost_delta: number; latency_delta_ms: number; pass_rate_baseline: number | null; pass_rate_candidate: number | null; pass_rate_delta: number | null; per_test_case: Array<{ test_case_id: number; baseline_runs: number; candidate_runs: number; tokens_delta: number; cost_delta: number; pass_delta: number | null }>; baseline_failures: Failure[]; candidate_failures: Failure[]; }
+interface GateResult { ok: boolean; regressions: string[]; baseline_failures: Failure[]; candidate_failures: Failure[]; baseline_runs: number; candidate_runs: number; tokens: { baseline: { mean: number }; candidate: { mean: number }; delta: number }; cost: { baseline: { mean: number }; candidate: { mean: number }; delta: number }; pass_rate: { baseline: number | null; candidate: number | null; delta: number | null }; }
 
 async function api(path: string, opts?: RequestInit) {
   const r = await fetch(path, opts);
@@ -123,11 +124,18 @@ function App() {
             <div><div className="label">Pass rate</div><div className="value">{delta.pass_rate_baseline == null ? "n/a" : (delta.pass_rate_baseline*100).toFixed(1)+"%"} → {delta.pass_rate_candidate == null ? "n/a" : (delta.pass_rate_candidate*100).toFixed(1)+"%"}</div></div>
           </div>
         ) : <p className="muted">Pick two different versions to compare.</p>}
+        {delta && (delta.baseline_failures.length > 0 || delta.candidate_failures.length > 0) && (
+          <div className="failures">
+            {delta.baseline_failures.length > 0 && <div><strong>Baseline failures</strong>{delta.baseline_failures.map((f, i) => <div key={i} className="failure">run #{f.run_id}{f.test_case_id != null ? ` (tc#${f.test_case_id})` : ""}: expected "{f.expected ?? "(none)"}", got "{f.actual ?? "(none)"}"</div>)}</div>}
+            {delta.candidate_failures.length > 0 && <div><strong>Candidate failures</strong>{delta.candidate_failures.map((f, i) => <div key={i} className="failure">run #{f.run_id}{f.test_case_id != null ? ` (tc#${f.test_case_id})` : ""}: expected "{f.expected ?? "(none)"}", got "{f.actual ?? "(none)"}"</div>)}</div>}
+          </div>
+        )}
         {gateRes && (
           <div className={`gate ${gateRes.ok ? "pass" : "fail"}`}>
             <strong>{gateRes.ok ? "PASS" : "FAIL"}</strong>
             <span>tokens {fmt(gateRes.tokens.baseline.mean,1)} → {fmt(gateRes.tokens.candidate.mean,1)} · cost {fmt(gateRes.cost.baseline.mean,6)} → {fmt(gateRes.cost.candidate.mean,6)}</span>
             {gateRes.regressions.length > 0 && <ul>{gateRes.regressions.map((r, i) => <li key={i}>{r}</li>)}</ul>}
+            {gateRes.candidate_failures.length > 0 && <div className="failure">Candidate failures: {gateRes.candidate_failures.map(f => `run #${f.run_id}: expected "${f.expected ?? "(none)"}", got "${f.actual ?? "(none)"}"`).join(" | ")}</div>}
           </div>
         )}
       </section>

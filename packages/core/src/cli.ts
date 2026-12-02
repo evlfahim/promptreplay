@@ -58,7 +58,7 @@ class FakeAdapter implements ModelAdapter {
     const tokens_in = 20 + (n % 80);
     const tokens_out = 10 + ((n >>> 8) % 60);
     return {
-      output: `[fake] ${input.slice(0, 40)} :: ${h.slice(0, 12)}`,
+      output: `echo:${input}`,
       tokens_in,
       tokens_out,
       latency_ms: 5 + (n % 50),
@@ -136,6 +136,15 @@ async function main(): Promise<void> {
           for (const p of d.per_test_case) {
             console.log(`  tc#${p.test_case_id}: runs ${p.baseline_runs}->${p.candidate_runs}  tokens ${p.tokens_delta >= 0 ? "+" : ""}${p.tokens_delta}  cost ${p.cost_delta >= 0 ? "+" : ""}${p.cost_delta.toFixed(6)}  pass ${p.pass_delta == null ? "n/a" : (p.pass_delta >= 0 ? "+" : "") + p.pass_delta.toFixed(2)}`);
           }
+          const printFailures = (label: string, failures: Array<{ run_id: number; test_case_id: number | null; expected: string | null; actual: string | null; detail: string | null }>) => {
+            if (failures.length === 0) return;
+            console.log(`  ${label} failures:`);
+            for (const f of failures) {
+              console.log(`    run #${f.run_id}${f.test_case_id != null ? ` (tc#${f.test_case_id})` : ""}: expected "${f.expected ?? "(none)"}", got "${f.actual ?? "(none)"}"`);
+            }
+          };
+          printFailures("baseline", d.baseline_failures);
+          printFailures("candidate", d.candidate_failures);
         }
         break;
       }
@@ -153,6 +162,15 @@ async function main(): Promise<void> {
         console.log(`  tokens: ${r.tokens.baseline.mean.toFixed(1)} -> ${r.tokens.candidate.mean.toFixed(1)} (delta ${r.tokens.delta >= 0 ? "+" : ""}${r.tokens.delta.toFixed(1)})`);
         console.log(`  cost:  ${r.cost.baseline.mean.toFixed(6)} -> ${r.cost.candidate.mean.toFixed(6)} (delta ${r.cost.delta >= 0 ? "+" : ""}${r.cost.delta.toFixed(6)})`);
         console.log(`  pass:  ${r.pass_rate.baseline == null ? "n/a" : (r.pass_rate.baseline * 100).toFixed(1) + "%"} -> ${r.pass_rate.candidate == null ? "n/a" : (r.pass_rate.candidate * 100).toFixed(1) + "%"}`);
+        const printFailures = (label: string, failures: Array<{ run_id: number; test_case_id: number | null; expected: string | null; actual: string | null; detail: string | null }>) => {
+          if (failures.length === 0) return;
+          console.log(`  ${label} failures:`);
+          for (const f of failures) {
+            console.log(`    run #${f.run_id}${f.test_case_id != null ? ` (tc#${f.test_case_id})` : ""}: expected "${f.expected ?? "(none)"}", got "${f.actual ?? "(none)"}"`);
+          }
+        };
+        printFailures("baseline", r.baseline_failures);
+        printFailures("candidate", r.candidate_failures);
         if (r.regressions.length === 0) {
           console.log("  PASS");
         } else {

@@ -34,7 +34,7 @@ The CLI is `prompt-replay` (from `packages/core`). It defaults to `./prompt-repl
 npx prompt-replay add-version --name "v1" --content "You are a helpful assistant."
 
 # add a test case for it
-npx prompt-replay add-test --version 1 --name "greeting" --input "hello" --expected "hi"
+npx prompt-replay add-test --version 1 --name "greeting" --input "hello" --expected "echo:hello"
 
 # replay the version against its test cases (offline fake adapter by default)
 npx prompt-replay replay --version 1

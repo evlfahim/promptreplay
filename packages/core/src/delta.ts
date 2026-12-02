@@ -20,6 +20,28 @@ export interface OutputDiff {
   changed: number;
 }
 
+export interface FailureDetail {
+  run_id: number;
+  test_case_id: number | null;
+  expected: string | null;
+  actual: string | null;
+  detail: string | null;
+}
+
+/** Collect failing runs (with expected/actual) for a set of runs. */
+export function collectFailures(store: Store, runs: Run[]): FailureDetail[] {
+  const out: FailureDetail[] = [];
+  for (const r of runs) {
+    const rs = store.listResultsForRun(r.id);
+    for (const res of rs) {
+      if (res.passed === 1) continue;
+      const tc = r.test_case_id != null ? store.getTestCase(r.test_case_id) : undefined;
+      out.push({ run_id: r.id, test_case_id: r.test_case_id, expected: tc?.expected ?? null, actual: r.output, detail: res.detail });
+    }
+  }
+  return out;
+}
+
 export interface VersionDelta {
   kind: "version";
   baseline_version_id: number;
@@ -35,6 +57,8 @@ export interface VersionDelta {
   pass_rate_candidate: number | null;
   pass_rate_delta: number | null;
   per_test_case: Array<{ test_case_id: number; baseline_runs: number; candidate_runs: number; tokens_delta: number; cost_delta: number; pass_delta: number | null }>;
+  baseline_failures: FailureDetail[];
+  candidate_failures: FailureDetail[];
 }
 
 /** Line-based diff between two outputs. */
@@ -120,6 +144,9 @@ export function compareVersions(store: Store, baselineVersionId: number, candida
     };
   });
 
+  const baseline_failures = collectFailures(store, baselineRuns);
+  const candidate_failures = collectFailures(store, candidateRuns);
+
   return {
     kind: "version",
     baseline_version_id: baselineVersionId,
@@ -134,7 +161,9 @@ export function compareVersions(store: Store, baselineVersionId: number, candida
     pass_rate_baseline: bPass,
     pass_rate_candidate: cPass,
     pass_rate_delta: bPass == null || cPass == null ? null : cPass - bPass,
-    per_test_case
+    per_test_case,
+    baseline_failures,
+    candidate_failures
   };
 }
 
