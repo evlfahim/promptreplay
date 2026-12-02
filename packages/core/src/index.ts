@@ -14,3 +14,4 @@ export * from "./schema.js";
 export * from "./store.js";
 export * from "./runner.js";
 export * from "./delta.js";
+export * from "./gate.js";
