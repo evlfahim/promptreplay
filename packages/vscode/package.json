@@ -8,8 +8,15 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Other"],
-  "activationEvents": ["onCommand:prompt-replay.replay"],
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:prompt-replay.replay",
+    "onCommand:prompt-replay.diff",
+    "onCommand:prompt-replay.gate",
+    "onStartupFinished"
+  ],
   "main": "./dist/extension.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -17,8 +24,29 @@
   },
   "contributes": {
     "commands": [
-      { "command": "prompt-replay.replay", "title": "PromptReplay: Replay" }
-    ]
+      {
+        "command": "prompt-replay.replay",
+        "title": "PromptReplay: Replay version"
+      },
+      {
+        "command": "prompt-replay.diff",
+        "title": "PromptReplay: Diff versions"
+      },
+      {
+        "command": "prompt-replay.gate",
+        "title": "PromptReplay: Run regression gate"
+      }
+    ],
+    "configuration": {
+      "title": "PromptReplay",
+      "properties": {
+        "promptReplay.dbPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the prompt-replay SQLite database (defaults to ./prompt-replay.db in the workspace)."
+        }
+      }
+    }
   },
   "dependencies": {
     "prompt-replay-core": "*"
