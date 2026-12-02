@@ -52,15 +52,27 @@ const server = createServer(async (req, res) => {
     if (p === "/api/replay" && req.method === "POST") {
       const body = await readBody(req);
       const versionId = Number(body.versionId);
-      if (!versionId) return send(res, 400, { error: "versionId required" });
-      const outcomes = await replayVersion(store, versionId, { adapter: new FakeAdapter(), settings: { model: "fake-model" } });
-      return send(res, 200, outcomes.map(o => ({ run: o.run, cached: o.cached })));
+      if (!Number.isFinite(versionId) || versionId <= 0) return send(res, 400, { error: "versionId required" });
+      try {
+        const outcomes = await replayVersion(store, versionId, { adapter: new FakeAdapter(), settings: { model: "fake-model" } });
+        return send(res, 200, outcomes.map(o => ({ run: o.run, cached: o.cached })));
+      } catch (err) {
+        const msg = err?.message ?? String(err);
+        if (/not found/.test(msg)) return send(res, 404, { error: msg });
+        return send(res, 400, { error: msg });
+      }
     }
     if (p === "/api/diff" && req.method === "GET") {
       const b = Number(url.searchParams.get("baseline"));
       const c = Number(url.searchParams.get("candidate"));
-      if (!b || !c) return send(res, 400, { error: "baseline and candidate required" });
-      return send(res, 200, compareVersions(store, b, c));
+      if (!Number.isFinite(b) || !Number.isFinite(c) || b <= 0 || c <= 0) return send(res, 400, { error: "baseline and candidate required" });
+      try {
+        return send(res, 200, compareVersions(store, b, c));
+      } catch (err) {
+        const msg = err?.message ?? String(err);
+        if (/not found/.test(msg)) return send(res, 404, { error: msg });
+        return send(res, 400, { error: msg });
+      }
     }
     if (p === "/api/gate" && req.method === "GET") {
       const b = Number(url.searchParams.get("baseline"));

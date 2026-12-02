@@ -85,6 +85,8 @@ function passRate(store: Store, runs: Run[]): number | null {
 }
 
 export function compareVersions(store: Store, baselineVersionId: number, candidateVersionId: number): VersionDelta {
+  if (!store.getPromptVersion(baselineVersionId)) throw new Error(`prompt version ${baselineVersionId} not found`);
+  if (!store.getPromptVersion(candidateVersionId)) throw new Error(`prompt version ${candidateVersionId} not found`);
   const baselineRuns = store.listRuns({ prompt_version_id: baselineVersionId });
   const candidateRuns = store.listRuns({ prompt_version_id: candidateVersionId });
   const sum = (rs: Run[], f: (r: Run) => number) => rs.reduce((a, r) => a + f(r), 0);

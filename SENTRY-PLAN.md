@@ -38,6 +38,6 @@ Core logic lives in a framework-free TypeScript package (prompt-replay-core) exp
 - [x] 9. Write VS Code extension: commands for replay/diff/gate, status bar showing gate result, reusing prompt-replay-core
 - [x] 10. Write README: how to run locally, how to use the CLI/web UI, and how to turn it into a plugin (import core, wrap in extension/web)
 - [x] 11. Make gate (CLI and web) error/exit 1 when the candidate version does not exist, matching the missing-baseline behavior
-- [ ] 12. Return 4xx status codes from web /api/replay and /api/diff for missing/invalid version ids
+- [x] 12. Return 4xx status codes from web /api/replay and /api/diff for missing/invalid version ids
 - [ ] 13. Show expected-vs-actual output detail in diff/gate output and fix the demo/test data so pass rates are meaningful
 - [ ] 14. Persist the replay cache (e.g., in SQLite) so identical replays across CLI invocations are reused
