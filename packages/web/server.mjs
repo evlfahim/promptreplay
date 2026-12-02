@@ -66,7 +66,11 @@ const server = createServer(async (req, res) => {
       const b = Number(url.searchParams.get("baseline"));
       const c = Number(url.searchParams.get("candidate"));
       if (!b || !c) return send(res, 400, { error: "baseline and candidate required" });
-      return send(res, 200, gate(store, b, c));
+      try {
+        return send(res, 200, gate(store, b, c));
+      } catch (err) {
+        return send(res, 404, { error: err.message });
+      }
     }
     if (p === "/api/health") return send(res, 200, { ok: true, db: DB });
 

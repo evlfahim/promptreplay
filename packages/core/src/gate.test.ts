@@ -86,3 +86,19 @@ describe("gate", () => {
     expect(r.ok).toBe(true);
   });
 });
+
+describe("gate missing versions", () => {
+  let store: Store;
+  beforeEach(() => { store = new Store(":memory:"); });
+  afterEach(() => { store.close(); });
+
+  it("throws when baseline is missing", () => {
+    const v = store.addPromptVersion({ name: "v", content: "c" });
+    expect(() => gate(store, 999, v.id)).toThrow(/999/);
+  });
+
+  it("throws when candidate is missing", () => {
+    const v = store.addPromptVersion({ name: "v", content: "c" });
+    expect(() => gate(store, v.id, 999)).toThrow(/999/);
+  });
+});

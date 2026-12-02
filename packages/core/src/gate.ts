@@ -60,6 +60,8 @@ function passRate(store: Store, runs: Run[]): number | null {
 function perRunTokens(r: Run): number { return r.tokens_in + r.tokens_out; }
 
 export function gate(store: Store, baselineVersionId: number, candidateVersionId: number, opts: GateOptions = {}): GateResult {
+  if (!store.getPromptVersion(baselineVersionId)) throw new Error(`prompt version ${baselineVersionId} not found`);
+  if (!store.getPromptVersion(candidateVersionId)) throw new Error(`prompt version ${candidateVersionId} not found`);
   const maxCostIncreasePct = opts.maxCostIncreasePct ?? 0;
   const maxTokensIncrease = opts.maxTokensIncrease ?? 0;
   const maxLatencyIncreaseMs = opts.maxLatencyIncreaseMs ?? Infinity;
