@@ -4,13 +4,28 @@ Local-first prompt replay: records every prompt version and run in a local SQLit
 
 No cloud, no accounts: everything lives in a local SQLite database.
 
-## Repository layout
+## Why PromptReplay
 
-```
-packages/core    prompt-replay-core — framework-free TypeScript library (SQLite store, runner, delta engine, regression gate, CLI)
-packages/web     prompt-replay-web — local dashboard (Vite/React + zero-dependency Node API server)
-packages/vscode  prompt-replay-vscode — VS Code extension (thin wrapper over core)
-```
+PromptReplay is built for teams who iterate on prompts and need to know whether a change actually helped — not just that it ran.
+
+| Tool | What it does | What it misses |
+| --- | --- | --- |
+| OpenLLM-Monitor | Passive dashboard of LLM usage | No version diffing or regression gate |
+| ai-flight-recorder | Timeline of events | No prompt-version comparison or replay-against-baseline |
+| prompt-gate | Regression gate only | No UI or one-click replay |
+| promptdiff | Prompt diffing | No VS Code integration and no cost-by-version breakdown |
+| **PromptReplay** | Versioned runs + deltas + one-click replay + gate + local dashboard + VS Code wrapper | — |
+
+## Features
+
+- Local SQLite store of prompt versions, runs, and test cases (no cloud)
+- One-click replay of a prompt version against a suite of test cases, with a persistent replay cache
+- Token, cost and output deltas between two prompt versions (diff view)
+- Noise-aware repeatability stats (mean/variance across samples)
+- Regression gate: exits 1 when the candidate is worse, a must-pass case fails, or cost rises
+- Local web dashboard: version list, run timeline, cost-by-version, delta view, one-click replay
+- VS Code extension wrapper (thin UI over the core)
+- Export/import of runs as portable JSON files
 
 ## Requirements
 
@@ -110,4 +125,12 @@ SQLite tables: `prompt_versions`, `test_cases`, `runs`, `results`, `replay_cache
 ```bash
 npm test           # vitest in packages/core
 npm run typecheck  # tsc --noEmit across workspaces
+```
+
+## Repository layout
+
+```
+packages/core    prompt-replay-core — framework-free TypeScript library (SQLite store, runner, delta engine, regression gate, CLI)
+packages/web     prompt-replay-web — local dashboard (Vite/React + zero-dependency Node API server)
+packages/vscode  prompt-replay-vscode — VS Code extension (thin wrapper over core)
 ```
