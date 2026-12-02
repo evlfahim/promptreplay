@@ -32,7 +32,7 @@ Core logic lives in a framework-free TypeScript package (prompt-replay-core) exp
 - [x] 3. Implement prompt runner: load prompt version + suite, call OpenAI-compatible endpoint (Ollama default), record tokens/cost/latency, with replay cache keyed on prompt+input+settings
 - [x] 4. Implement delta engine: compare two runs/versions (token delta, cost delta, output diff, pass/fail delta) with unit tests
 - [x] 5. Implement regression gate: baseline vs candidate, noise-aware stats, exit code 1 on regression
-- [ ] 6. Build CLI: replay, diff, gate, list commands; verify each with a fake model adapter
+- [x] 6. Build CLI: replay, diff, gate, list commands; verify each with a fake model adapter
 - [ ] 7. Build local web dashboard: version list, run timeline, delta view, one-click replay button
 - [ ] 8. Add export/import of runs as portable JSON
 - [ ] 9. Write VS Code extension: commands for replay/diff/gate, status bar showing gate result, reusing prompt-replay-core
