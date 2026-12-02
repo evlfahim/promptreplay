@@ -9,3 +9,6 @@ export interface SmokeResult {
 export function smoke(): SmokeResult {
   return { ok: true, version: VERSION, message: "prompt-replay-core is alive" };
 }
+
+export * from "./schema.js";
+export * from "./store.js";
