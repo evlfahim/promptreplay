@@ -29,7 +29,7 @@ Core logic lives in a framework-free TypeScript package (prompt-replay-core) exp
 ## Steps
 - [x] 1. Scaffold npm workspace: prompt-replay-core (TS), web UI, vscode extension; add vitest and a smoke test
 - [x] 2. Implement SQLite schema (prompt_versions, runs, test_cases, results) and a store module with tests
-- [ ] 3. Implement prompt runner: load prompt version + suite, call OpenAI-compatible endpoint (Ollama default), record tokens/cost/latency, with replay cache keyed on prompt+input+settings
+- [x] 3. Implement prompt runner: load prompt version + suite, call OpenAI-compatible endpoint (Ollama default), record tokens/cost/latency, with replay cache keyed on prompt+input+settings
 - [ ] 4. Implement delta engine: compare two runs/versions (token delta, cost delta, output diff, pass/fail delta) with unit tests
 - [ ] 5. Implement regression gate: baseline vs candidate, noise-aware stats, exit code 1 on regression
 - [ ] 6. Build CLI: replay, diff, gate, list commands; verify each with a fake model adapter
