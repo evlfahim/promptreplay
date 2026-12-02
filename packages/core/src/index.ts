@@ -13,3 +13,4 @@ export function smoke(): SmokeResult {
 export * from "./schema.js";
 export * from "./store.js";
 export * from "./runner.js";
+export * from "./delta.js";
