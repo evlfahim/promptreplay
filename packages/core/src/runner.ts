@@ -135,3 +135,20 @@ export async function replayVersion(store: Store, versionId: number, opts: Repla
   }
   return outcomes;
 }
+
+/** Deterministic offline adapter (hash-based) for demos/tests. */
+export class FakeAdapter implements ModelAdapter {
+  async call(prompt: string, input: string, settings: ModelSettings): Promise<ModelCallResult> {
+    const h = createHash("sha256").update(prompt + "\n" + input).digest("hex");
+    const n = parseInt(h.slice(0, 8), 16);
+    const tokens_in = 20 + (n % 80);
+    const tokens_out = 10 + ((n >>> 8) % 60);
+    return {
+      output: `[fake] ${input.slice(0, 40)} :: ${h.slice(0, 12)}`,
+      tokens_in,
+      tokens_out,
+      latency_ms: 5 + (n % 50),
+      model: settings.model ?? "fake-model"
+    };
+  }
+}
