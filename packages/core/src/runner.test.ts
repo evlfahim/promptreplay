@@ -53,3 +53,26 @@ describe("runner", () => {
     expect(computeCost(1000, 500, { price_in_per_1k: 0.01, price_out_per_1k: 0.02 })).toBeCloseTo(0.02);
   });
 });
+
+describe("persistent replay cache", () => {
+  it("reuses cache across Store instances (CLI invocations)", async () => {
+    const fs = await import("node:fs");
+    const os = await import("node:os");
+    const path = await import("node:path");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pr-cache-"));
+    const db = path.join(dir, "t.db");
+    const adapter = new FakeAdapter();
+    const s1 = new Store(db);
+    const v = s1.addPromptVersion({ name: "v", content: "p" });
+    s1.addTestCase({ prompt_version_id: v.id, name: "t", input: "x" });
+    await replayVersion(s1, v.id, { adapter });
+    s1.close();
+    const s2 = new Store(db);
+    const adapter2 = new FakeAdapter();
+    const outcomes = await replayVersion(s2, v.id, { adapter: adapter2 });
+    expect(adapter2.calls).toBe(0);
+    expect(outcomes[0].cached).toBe(true);
+    s2.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});

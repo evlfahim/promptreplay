@@ -103,7 +103,7 @@ The core exposes a CLI (`prompt-replay` bin) and a programmatic API (`prompt-rep
 
 ## Data model
 
-SQLite tables: `prompt_versions`, `test_cases`, `runs`, `results`. Runs are cached by prompt+input+settings (`ReplayCache`), so replays are cheap and deterministic. Export/import produces a portable JSON file (`format: "prompt-replay"`, `format_version: 1`).
+SQLite tables: `prompt_versions`, `test_cases`, `runs`, `results`, `replay_cache`. Runs are cached by prompt+input+settings (`StoreBackedCache`, persisted in SQLite), so replays are cheap and deterministic across CLI invocations. Export/import produces a portable JSON file (`format: "prompt-replay"`, `format_version: 1`).
 
 ## Development
 

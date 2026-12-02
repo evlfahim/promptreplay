@@ -40,7 +40,25 @@ export function computeCost(tokensIn: number, tokensOut: number, settings: Model
   return (tokensIn / 1000) * pin + (tokensOut / 1000) * pout;
 }
 
-export class ReplayCache {
+/** Store-backed replay cache: persists across CLI invocations. */
+export class StoreBackedCache implements ReplayCacheLike {
+  constructor(private store: Store) {}
+  get(key: string): ModelCallResult | undefined { return this.store.getCacheEntry(key); }
+  set(key: string, v: ModelCallResult): void { this.store.setCacheEntry(key, v); }
+  has(key: string): boolean { return this.store.getCacheEntry(key) !== undefined; }
+  clear(): void { /* no-op: cache is persistent */ }
+  get size(): number { return this.store.listCacheKeys().length; }
+}
+
+export interface ReplayCacheLike {
+  get(key: string): ModelCallResult | undefined;
+  set(key: string, v: ModelCallResult): void;
+  has(key: string): boolean;
+  clear(): void;
+  readonly size: number;
+}
+
+export class ReplayCache implements ReplayCacheLike {
   private map = new Map<string, ModelCallResult>();
   get(key: string): ModelCallResult | undefined { return this.map.get(key); }
   set(key: string, v: ModelCallResult): void { this.map.set(key, v); }
@@ -94,7 +112,7 @@ export async function replayVersion(store: Store, versionId: number, opts: Repla
   const version = store.getPromptVersion(versionId);
   if (!version) throw new Error(`prompt version ${versionId} not found`);
   const settings = opts.settings ?? {};
-  const cache = opts.cache ?? new ReplayCache();
+  const cache = opts.cache ?? new StoreBackedCache(store);
   const useCache = opts.useCache !== false;
   let cases = store.listTestCases(versionId);
   if (opts.testCaseIds) {

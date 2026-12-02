@@ -149,6 +149,26 @@ export class Store {
     return this.db.prepare("SELECT * FROM results WHERE run_id = ? ORDER BY id ASC").all(runId) as Result[];
   }
 
+  getCacheEntry(key: string): { output: string; tokens_in: number; tokens_out: number; latency_ms: number; model: string } | undefined {
+    const row = this.db.prepare("SELECT output, tokens_in, tokens_out, latency_ms, model FROM replay_cache WHERE key = ?").get(key) as any;
+    if (!row) return undefined;
+    return { output: row.output, tokens_in: row.tokens_in, tokens_out: row.tokens_out, latency_ms: row.latency_ms, model: row.model };
+  }
+
+  setCacheEntry(key: string, v: { output: string; tokens_in: number; tokens_out: number; latency_ms: number; model: string }): void {
+    this.db.prepare("INSERT OR REPLACE INTO replay_cache (key, output, tokens_in, tokens_out, latency_ms, model) VALUES (?, ?, ?, ?, ?, ?)")
+      .run(key, v.output, v.tokens_in, v.tokens_out, v.latency_ms, v.model);
+  }
+
+  deleteCacheEntry(key: string): boolean {
+    const info = this.db.prepare("DELETE FROM replay_cache WHERE key = ?").run(key);
+    return info.changes > 0;
+  }
+
+  listCacheKeys(): string[] {
+    return (this.db.prepare("SELECT key FROM replay_cache").all() as Array<{ key: string }>).map(r => r.key);
+  }
+
   deletePromptVersion(id: number): boolean {
     const info = this.db.prepare("DELETE FROM prompt_versions WHERE id = ?").run(id);
     return info.changes > 0;

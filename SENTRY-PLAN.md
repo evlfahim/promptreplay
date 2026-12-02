@@ -40,4 +40,4 @@ Core logic lives in a framework-free TypeScript package (prompt-replay-core) exp
 - [x] 11. Make gate (CLI and web) error/exit 1 when the candidate version does not exist, matching the missing-baseline behavior
 - [x] 12. Return 4xx status codes from web /api/replay and /api/diff for missing/invalid version ids
 - [x] 13. Show expected-vs-actual output detail in diff/gate output and fix the demo/test data so pass rates are meaningful
-- [ ] 14. Persist the replay cache (e.g., in SQLite) so identical replays across CLI invocations are reused
+- [x] 14. Persist the replay cache (e.g., in SQLite) so identical replays across CLI invocations are reused

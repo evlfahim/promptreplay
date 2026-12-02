@@ -39,5 +39,14 @@ CREATE TABLE IF NOT EXISTS results (
 CREATE INDEX IF NOT EXISTS idx_runs_version ON runs(prompt_version_id);
 CREATE INDEX IF NOT EXISTS idx_runs_test_case ON runs(test_case_id);
 CREATE INDEX IF NOT EXISTS idx_results_run ON results(run_id);
+CREATE TABLE IF NOT EXISTS replay_cache (
+  key TEXT PRIMARY KEY,
+  output TEXT NOT NULL,
+  tokens_in INTEGER NOT NULL DEFAULT 0,
+  tokens_out INTEGER NOT NULL DEFAULT 0,
+  latency_ms INTEGER NOT NULL DEFAULT 0,
+  model TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE INDEX IF NOT EXISTS idx_test_cases_version ON test_cases(prompt_version_id);
 `;
