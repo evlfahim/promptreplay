@@ -27,7 +27,7 @@ TypeScript/Node (core library) + SQLite (better-sqlite3) + local web UI (Vite/Re
 Core logic lives in a framework-free TypeScript package (prompt-replay-core) exposing a CLI and a programmatic API; the VS Code extension and web UI are thin wrappers around it, so it can be wrapped as a VS Code extension or any other plugin by importing the core.
 
 ## Steps
-- [ ] 1. Scaffold npm workspace: prompt-replay-core (TS), web UI, vscode extension; add vitest and a smoke test
+- [x] 1. Scaffold npm workspace: prompt-replay-core (TS), web UI, vscode extension; add vitest and a smoke test
 - [ ] 2. Implement SQLite schema (prompt_versions, runs, test_cases, results) and a store module with tests
 - [ ] 3. Implement prompt runner: load prompt version + suite, call OpenAI-compatible endpoint (Ollama default), record tokens/cost/latency, with replay cache keyed on prompt+input+settings
 - [ ] 4. Implement delta engine: compare two runs/versions (token delta, cost delta, output diff, pass/fail delta) with unit tests
